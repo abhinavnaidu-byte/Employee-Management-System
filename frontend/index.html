@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <noscript>
+        <p class="noscript">This dashboard needs JavaScript enabled in the browser.</p>
+    </noscript>
+
+    <section id="login-screen" class="login-screen">
+        <div class="login-hero">
+            <img src="assets/logo.svg" alt="" width="48" height="48">
+            <p class="eyebrow">College PBL project</p>
+            <h1>Employee Management System</h1>
+            <p>A simple administration dashboard for employee records, built to demonstrate the same operations as the Java console application.</p>
+            <ul>
+                <li>Add, edit, search, and delete employees</li>
+                <li>Sort salaries from low to high or high to low</li>
+                <li>Records stay in this browser after a reload</li>
+            </ul>
+        </div>
+
+        <div class="login-panel">
+            <form id="login-form" class="login-card">
+                <img class="login-mark" src="assets/logo.svg" alt="" width="44" height="44">
+                <h2>Administrator login</h2>
+                <p class="muted">Sign in to open the employee dashboard.</p>
+
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="text" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <p id="login-error" class="form-error" role="alert"></p>
+                <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+
+                <div class="demo-note">
+                    <strong>Demonstration login only</strong>
+                    <p>This check happens in the browser. It is not production security, and it is not connected to the Java console program.</p>
+                    <p>Username: <code>admin</code><br>Password: <code>admin123</code></p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div id="app" class="app" hidden>
+        <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+        <aside id="sidebar" class="sidebar">
+            <div class="brand">
+                <img src="assets/logo.svg" alt="" width="40" height="40">
+                <div>
+                    <strong>Employee Management</strong>
+                    <span>System</span>
+                </div>
+            </div>
+
+            <nav class="nav" aria-label="Main">
+                <button class="nav-link active" type="button" data-page="dashboard">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                    Dashboard
+                </button>
+                <button class="nav-link" type="button" data-page="employees">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"></path><circle cx="9.5" cy="7" r="3"></circle><path d="M20 19v-1a3.5 3.5 0 0 0-2.5-3.3"></path><path d="M16.5 4.2a3 3 0 0 1 0 5.6"></path></svg>
+                    Employees
+                </button>
+                <button class="nav-link" type="button" data-page="add">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"></path><circle cx="9.5" cy="7" r="3"></circle><path d="M19 8v6"></path><path d="M16 11h6"></path></svg>
+                    Add Employee
+                </button>
+                <button class="nav-link" type="button" data-page="settings">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path></svg>
+                    Settings
+                </button>
+            </nav>
+
+            <p class="sidebar-note">Records are stored in this browser. The Java console app keeps its own separate list.</p>
+        </aside>
+
+        <div class="workspace">
+            <header class="topbar">
+                <button id="menu-toggle" class="icon-button" type="button" aria-label="Open navigation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+                </button>
+                <div class="topbar-title">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="page-subtitle">Welcome back, Administrator</p>
+                </div>
+                <label class="search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.2-3.2"></path></svg>
+                    <input id="header-search" type="search" placeholder="Search by ID or name" aria-label="Search by employee ID or name">
+                </label>
+                <div class="profile">
+                    <button id="profile-button" class="profile-button" type="button">
+                        <span class="avatar" aria-hidden="true">A</span>
+                        <span class="profile-text">
+                            <strong>Administrator</strong>
+                            <small>Demo admin</small>
+                        </span>
+                    </button>
+                    <button id="logout-button" class="btn btn-secondary" type="button">Logout</button>
+                </div>
+            </header>
+
+            <main class="content">
+                <section id="page-dashboard" class="page active">
+                    <div class="stats">
+                        <article class="stat-card">
+                            <span class="stat-icon stat-icon-primary" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"></path><circle cx="9.5" cy="7" r="3"></circle><path d="M20 19v-1a3.5 3.5 0 0 0-2.5-3.3"></path></svg>
+                            </span>
+                            <div>
+                                <p class="stat-label">Total Employees</p>
+                                <p id="stat-total" class="stat-value">0</p>
+                                <p class="stat-hint">Records in this browser</p>
+                            </div>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-icon stat-icon-blue" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 21v-6h6v6"></path></svg>
+                            </span>
+                            <div>
+                                <p class="stat-label">Departments</p>
+                                <p id="stat-departments" class="stat-value">0</p>
+                                <p class="stat-hint">Unique department names</p>
+                            </div>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-icon stat-icon-success" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M12 2v20"></path><path d="M16 6.5c0-1.5-1.8-2.5-4-2.5s-4 1-4 2.5 1.8 2.5 4 2.5 4 1 4 2.5-1.8 2.5-4 2.5-4-1-4-2.5"></path></svg>
+                            </span>
+                            <div>
+                                <p class="stat-label">Average Salary</p>
+                                <p id="stat-average" class="stat-value">₹0.00</p>
+                                <p class="stat-hint">Mean of all salaries</p>
+                            </div>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-icon stat-icon-warning" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"></path><circle cx="9.5" cy="7" r="3"></circle><path d="M19 8v6"></path><path d="M16 11h6"></path></svg>
+                            </span>
+                            <div>
+                                <p class="stat-label">Recently Added</p>
+                                <p id="stat-recent" class="stat-value">0</p>
+                                <p class="stat-hint">Added by you, excluding samples</p>
+                            </div>
+                        </article>
+                    </div>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2>Employee overview</h2>
+                                <p class="muted">The same records used by the statistic cards.</p>
+                            </div>
+                            <button class="btn btn-primary" type="button" data-open-add>Add Employee</button>
+                        </div>
+                        <div class="toolbar">
+                            <div class="sort-group" role="group" aria-label="Sort by salary">
+                                <button class="btn btn-secondary active" type="button" data-sort="stored">Stored order</button>
+                                <button class="btn btn-secondary" type="button" data-sort="asc">Salary: Low to High</button>
+                                <button class="btn btn-secondary" type="button" data-sort="desc">Salary: High to Low</button>
+                            </div>
+                        </div>
+                        <div id="dashboard-table-wrap" class="table-wrap">
+                            <table>
+                                <caption class="visually-hidden">Employee overview</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Employee ID</th>
+                                        <th scope="col">Name</th>
+                                        <th scope="col">Department</th>
+                                        <th scope="col">Designation</th>
+                                        <th scope="col" class="numeric">Salary</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-table"></tbody>
+                            </table>
+                        </div>
+                        <div id="dashboard-empty" class="empty-state" hidden>
+                            <h3></h3>
+                            <p></p>
+                            <button class="btn btn-primary empty-action" type="button"></button>
+                        </div>
+                        <p id="dashboard-meta" class="table-meta"></p>
+                    </section>
+                </section>
+
+                <section id="page-employees" class="page">
+                    <section class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2>All employees</h2>
+                                <p class="muted">Search matches an employee ID or a name.</p>
+                            </div>
+                            <button class="btn btn-primary" type="button" data-open-add>Add Employee</button>
+                        </div>
+                        <div class="toolbar">
+                            <label class="search search-inline">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.2-3.2"></path></svg>
+                                <input id="employee-search" type="search" placeholder="Search by ID or name" aria-label="Search employees by ID or name">
+                            </label>
+                            <div class="sort-group" role="group" aria-label="Sort by salary">
+                                <button class="btn btn-secondary active" type="button" data-sort="stored">Stored order</button>
+                                <button class="btn btn-secondary" type="button" data-sort="asc">Salary: Low to High</button>
+                                <button class="btn btn-secondary" type="button" data-sort="desc">Salary: High to Low</button>
+                            </div>
+                        </div>
+                        <div id="employee-table-wrap" class="table-wrap">
+                            <table>
+                                <caption class="visually-hidden">All employees</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Employee ID</th>
+                                        <th scope="col">Name</th>
+                                        <th scope="col">Department</th>
+                                        <th scope="col">Designation</th>
+                                        <th scope="col" class="numeric">Salary</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employee-table"></tbody>
+                            </table>
+                        </div>
+                        <div id="employee-empty" class="empty-state" hidden>
+                            <h3></h3>
+                            <p></p>
+                            <button class="btn btn-primary empty-action" type="button"></button>
+                        </div>
+                        <p id="employee-meta" class="table-meta"></p>
+                    </section>
+                </section>
+
+                <section id="page-settings" class="page">
+                    <div class="settings-grid">
+                        <article class="card">
+                            <h2>Demonstration authentication</h2>
+                            <p>The login screen compares the typed username and password with two fixed values in <code>js/app.js</code>. There is no server, password database, or encryption.</p>
+                            <dl class="info-list">
+                                <div>
+                                    <dt>Username</dt>
+                                    <dd><code>admin</code></dd>
+                                </div>
+                                <div>
+                                    <dt>Password</dt>
+                                    <dd><code>admin123</code></dd>
+                                </div>
+                            </dl>
+                            <p class="muted">Use this only for the college demonstration. Do not reuse this password anywhere else.</p>
+                        </article>
+
+                        <article class="card">
+                            <h2>Browser data</h2>
+                            <p>Employee records are saved in <code id="storage-key"></code>. Reloading this page keeps them. The Java program in <code>src/</code> does not read or change this list.</p>
+                            <p class="settings-count"><span id="settings-count">0</span> employees stored in this browser.</p>
+                            <div class="button-row">
+                                <button id="restore-data" class="btn btn-secondary" type="button">Restore sample employees</button>
+                                <button id="clear-data" class="btn btn-danger" type="button">Clear employee data</button>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="employee-modal" class="modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="employee-modal-title">
+            <div class="modal-header">
+                <div>
+                    <h2 id="employee-modal-title">Add Employee</h2>
+                    <p class="muted">Employee ID must be unique. Salary can be 0 or greater.</p>
+                </div>
+                <button id="close-employee-modal" class="icon-button" type="button" aria-label="Close">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                </button>
+            </div>
+            <form id="employee-form">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="employee-id">Employee ID</label>
+                        <input id="employee-id" name="id" inputmode="numeric" autocomplete="off" spellcheck="false">
+                        <p class="field-error" data-error-for="id"></p>
+                    </div>
+                    <div class="field">
+                        <label for="employee-name">Employee name</label>
+                        <input id="employee-name" name="name" autocomplete="off">
+                        <p class="field-error" data-error-for="name"></p>
+                    </div>
+                    <div class="split">
+                        <div class="field">
+                            <label for="employee-department">Department</label>
+                            <input id="employee-department" name="department" list="department-options" autocomplete="off">
+                            <datalist id="department-options"></datalist>
+                            <p class="field-error" data-error-for="department"></p>
+                        </div>
+                        <div class="field">
+                            <label for="employee-designation">Designation</label>
+                            <input id="employee-designation" name="designation" autocomplete="off">
+                            <p class="field-error" data-error-for="designation"></p>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="employee-salary">Salary</label>
+                        <input id="employee-salary" name="salary" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.00">
+                        <p class="field-error" data-error-for="salary"></p>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button id="cancel-employee-modal" class="btn btn-secondary" type="button">Cancel</button>
+                    <button id="save-employee" class="btn btn-primary" type="submit">Add Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="modal" hidden>
+        <div class="modal-card confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+            <h2 id="confirm-title">Confirm</h2>
+            <p id="confirm-message"></p>
+            <div class="modal-actions">
+                <button id="confirm-cancel" class="btn btn-secondary" type="button">Cancel</button>
+                <button id="confirm-ok" class="btn btn-danger" type="button">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/employees.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

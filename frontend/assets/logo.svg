@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Employee Management System">
+  <rect width="48" height="48" rx="12" fill="#4F46E5"/>
+  <circle cx="24" cy="18" r="6" fill="#FFFFFF"/>
+  <path d="M12 36c1.8-6 6-9 12-9s10.2 3 12 9" fill="#FFFFFF"/>
+</svg>
